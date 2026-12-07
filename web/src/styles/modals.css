@@ -1,0 +1,138 @@
+.resource-form-grid.section-form-grid {
+	grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+}
+.resource-form-grid.row-form-grid {
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+.kind-switch {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.kind-switch label {
+	cursor: pointer;
+}
+.kind-switch input {
+	position: absolute;
+	opacity: 0;
+}
+.kind-switch span {
+	display: block;
+	padding: 0.7rem;
+	border: 1px solid var(--border-neutral-2);
+	border-radius: 0.7rem;
+	font-weight: 800;
+	text-align: center;
+}
+.kind-switch input:checked + span {
+	border-color: var(--border-rose-2);
+	color: var(--text-rose-2);
+	background: var(--bg-rose-2);
+}
+.kind-switch input:focus-visible + span {
+	outline: var(--focus-ring);
+	outline-offset: 2px;
+}
+.editor-modal p.field-help {
+	margin: -0.75rem 0 0;
+}
+.editor-modal {
+	width: min(42rem, calc(100% - 2rem));
+	max-height: calc(100dvh - 2rem);
+	border: 1px solid var(--border-orange-6);
+	border-radius: 1.2rem;
+}
+.editor-modal form {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.25rem;
+	padding: 1.4rem;
+}
+.editor-modal-heading {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.8rem;
+}
+.editor-modal-heading h2 {
+	overflow-wrap: anywhere;
+	margin: 0.2rem 0 0;
+	font-size: 1.3rem;
+}
+.editor-modal .resource-form-grid {
+	align-items: start;
+	margin: 0;
+}
+.editor-modal .select-popover {
+	position: static;
+	margin-top: 0.4rem;
+}
+.editor-modal .select-popover.is-floating {
+	position: fixed;
+	inset: auto;
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+}
+.resource-form-grid {
+	display: grid;
+	gap: 0.85rem;
+}
+.confirm-dialog {
+	width: min(31rem, calc(100% - 2rem));
+	border: 1px solid var(--border-rose-9);
+	border-radius: 1.1rem;
+}
+.confirm-dialog-content {
+	display: grid;
+	gap: 1.25rem;
+	padding: 1.4rem;
+}
+.confirm-dialog-heading {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: start;
+	gap: 0.8rem;
+}
+.confirm-dialog-heading > span {
+	display: grid;
+	width: 2.7rem;
+	height: 2.7rem;
+	place-items: center;
+	border-radius: 0.75rem;
+	color: var(--text-rose-4);
+	background: var(--bg-rose-4);
+}
+.confirm-dialog-heading h2 {
+	margin: 0.1rem 0 0;
+	font-size: 1.25rem;
+}
+.confirm-dialog-heading p {
+	margin: 0.4rem 0 0;
+	color: var(--text-neutral-6);
+	line-height: 1.55;
+}
+.danger-confirm {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+}
+@media (max-width: 36rem) {
+	.confirm-dialog-heading {
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+	.confirm-dialog-heading .dialog-close {
+		grid-column: 2;
+		grid-row: 1;
+		justify-self: end;
+	}
+	.confirm-dialog-heading > div {
+		grid-column: 1 / -1;
+	}
+}

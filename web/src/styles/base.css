@@ -1,0 +1,81 @@
+* {
+	box-sizing: border-box;
+}
+html {
+	--header-height: 4.75rem;
+	scroll-padding-top: calc(var(--header-height) + 0.5rem);
+}
+body {
+	margin: 0;
+	min-width: 320px;
+	min-height: 100vh;
+}
+button,
+input,
+select,
+textarea {
+	font: inherit;
+}
+a {
+	color: inherit;
+}
+h1 {
+	margin: 0 0 1rem;
+	font-size: clamp(2.2rem, 6vw, 4.5rem);
+	line-height: 1.04;
+}
+.eyebrow {
+	color: var(--text-rose-3);
+	font-weight: 800;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+.yarn-icon {
+	display: block;
+}
+@keyframes skeleton-shimmer {
+	to {
+		background-position: -200% 0;
+	}
+}
+.error-message {
+	color: var(--text-rose-3);
+}
+.status-page {
+	text-align: center;
+	padding: 5rem 0;
+}
+.status-page .secondary-action {
+	margin-right: 1rem;
+}
+.spin-icon {
+	animation: icon-spin 0.9s linear infinite;
+}
+@keyframes icon-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+.visually-hidden {
+	position: absolute;
+	overflow: hidden;
+	width: 1px;
+	height: 1px;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+@media (max-width: 36rem) {
+	html {
+		--header-height: 3.75rem;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	*,
+		*::before,
+		*::after {
+		scroll-behavior: auto !important;
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}

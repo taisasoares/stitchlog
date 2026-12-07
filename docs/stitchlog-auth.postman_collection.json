@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "StitchLog - Fluxo de autenticação",
-    "description": "Valida login e acesso a rotas públicas e privadas da API StitchLog.",
+    "description": "Valida login e acesso às rotas privadas da API StitchLog.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -68,13 +68,14 @@
       }
     },
     {
-      "name": "Rota pública sem token",
+      "name": "Leitura sem token",
       "event": [
         {
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Rota pública retorna 200', () => pm.response.to.have.status(200));"
+              "pm.test('Leitura sem token retorna 401', () => pm.response.to.have.status(401));",
+              "pm.expect(pm.response.json().error.code).to.eql('AUTH_TOKEN_REQUIRED');"
             ]
           }
         }
@@ -82,7 +83,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/api/users"
+        "url": "{{baseUrl}}/api/recipes"
       }
     },
     {

@@ -2,7 +2,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { Config, loadConfig } from '../config';
 import { AppError } from '../errors/AppError';
-import { PublicUserData, User } from '../users/users.entity';
+import { PublicUserData } from '../users/users.entity';
 import { UsersRepository } from '../users/users.repository';
 
 const DUMMY_PASSWORD_HASH = '$2b$12$u5HE.tUQ5gUhB9KpFntBZuMxmVl.v.kfFPTFO2F.ssyqjtJXJjUn6';
@@ -10,7 +10,7 @@ const DUMMY_PASSWORD_HASH = '$2b$12$u5HE.tUQ5gUhB9KpFntBZuMxmVl.v.kfFPTFO2F.ssyq
 type UsersLookup = Pick<UsersRepository, 'findByEmail'>;
 type AuthConfig = Pick<Config, 'jwtSecret' | 'jwtExpiresIn'>;
 
-export interface LoginResult {
+interface LoginResult {
   token: string;
   user: PublicUserData;
 }
@@ -28,7 +28,7 @@ export class AuthService {
       user?.getPasswordHash() ?? DUMMY_PASSWORD_HASH,
     );
 
-    if (!user || !passwordMatches || user.isPasswordResetRequired()) {
+    if (!user || !passwordMatches) {
       throw new AppError('E-mail ou senha inválidos.', 401, 'INVALID_CREDENTIALS');
     }
 

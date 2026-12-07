@@ -1,0 +1,25 @@
+.clear-filters:focus-visible,
+.secondary-button:focus-visible,
+.active-filters button:focus-visible,
+.favorites-filter:focus-visible,
+.favorite-button:focus-visible,
+.editor-back-link:focus-visible,
+.image-overlay-button:focus-visible,
+.recipes-hero .primary-action:focus-visible,
+.execution-detail-toolbar a:focus-visible,
+.execution-card-now button:focus-visible,
+.execution-outline button:focus-visible,
+.executions-empty .primary-action:focus-visible,
+.execution-status-panel .primary-action:focus-visible {
+	outline: var(--focus-ring);
+	outline-offset: 3px;
+}
+.details-favorite:focus-visible,
+.details-header-action:focus-visible,
+.resource-card-actions button:focus-visible,
+.floating-execution-action a:focus-visible,
+.floating-execution-action button:focus-visible,
+.danger-confirm:focus-visible {
+	outline: var(--focus-ring);
+	outline-offset: 3px;
+}

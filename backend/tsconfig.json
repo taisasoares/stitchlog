@@ -4,11 +4,13 @@
     "module": "commonjs",
     "lib": ["es2022"],
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "outDir": "./dist",
     "rootDir": "."
   },
-  "include": ["src/**/*", "docs/**/*.ts", "migrate.ts", "seed.ts"]
+  "include": ["src/**/*", "docs/**/*.ts", "migrate.ts", "seed.ts", "seed.content.ts"]
 }

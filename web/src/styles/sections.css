@@ -1,0 +1,195 @@
+.details-content-section {
+	margin-top: 1.5rem;
+	padding: clamp(1.25rem, 3vw, 2rem);
+	border: 1px solid var(--border-orange-1);
+	border-radius: 1.2rem;
+	background: var(--bg-white-2);
+	box-shadow: 0 0.65rem 1.8rem var(--shadow-1);
+}
+.details-content-section > h2,
+.details-content-section h2 {
+	margin: 0;
+}
+.details-section-heading {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.85rem;
+}
+.details-section-heading > div:last-child {
+	min-width: 0;
+}
+.details-section-heading h2 {
+	margin: 0.12rem 0 0.25rem;
+	font-size: 1.45rem;
+}
+.details-section-heading p:last-child {
+	margin: 0;
+	color: var(--text-neutral-6);
+}
+.section-add-button {
+	display: grid;
+	flex: 0 0 auto;
+	width: 2.9rem;
+	height: 2.9rem;
+	margin-left: auto;
+	padding: 0;
+	place-items: center;
+	border: 0;
+	border-radius: 50%;
+	color: var(--text-white-1);
+	background: var(--bg-rose-9);
+	cursor: pointer;
+}
+.section-add-button:hover {
+	background: var(--bg-rose-8);
+}
+.section-add-button:focus-visible,
+.drag-handle:focus-visible {
+	outline: var(--focus-ring);
+	outline-offset: 2px;
+}
+.section-add-button:disabled {
+	cursor: not-allowed;
+	opacity: 0.55;
+}
+.drag-handle {
+	display: grid;
+	width: 2rem;
+	min-height: 2.75rem;
+	padding: 0;
+	place-items: center;
+	border: 0;
+	border-radius: 0.5rem;
+	color: var(--text-neutral-7);
+	background: transparent;
+	cursor: grab;
+	touch-action: none;
+}
+.drag-handle:hover {
+	background: var(--bg-orange-4);
+}
+.details-section-icon {
+	display: grid;
+	flex: 0 0 auto;
+	width: 2.9rem;
+	height: 2.9rem;
+	place-items: center;
+	border-radius: 0.8rem;
+	color: var(--text-rose-4);
+	background: var(--bg-rose-3);
+}
+.details-section-icon.steps {
+	color: var(--text-rose-2);
+	background: var(--bg-green-2);
+}
+.details-section-kicker {
+	margin: 0;
+	color: var(--text-rose-4);
+	font-size: 0.78rem;
+	font-weight: 850;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+.details-section-loading,
+.details-empty-state {
+	margin-top: 1.25rem;
+	padding: 1.5rem;
+	border-radius: 0.9rem;
+	color: var(--text-neutral-6);
+	background: var(--bg-neutral-1);
+	text-align: center;
+}
+.details-empty-state {
+	display: grid;
+	gap: 0.35rem;
+	place-items: center;
+	border: 1px dashed var(--border-neutral-2);
+}
+.details-empty-state svg {
+	margin-bottom: 0.25rem;
+	color: var(--text-rose-4);
+}
+.details-empty-state strong {
+	color: var(--text-neutral-3);
+}
+.details-empty-state span {
+	max-width: 34rem;
+	line-height: 1.5;
+}
+.details-inline-alert {
+	margin: 1rem 0 0;
+	padding: 0.8rem 0.9rem;
+	border: 1px solid var(--border-rose-9);
+	border-radius: 0.7rem;
+	background: var(--bg-rose-5);
+}
+.resource-card-actions {
+	display: flex;
+	grid-column: 1 / -1;
+	flex-wrap: wrap;
+	padding-top: 0.7rem;
+	border-top: 1px solid var(--border-orange-2);
+}
+.resource-card-actions button {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	padding: 0.4rem 0.55rem;
+	border: 0;
+	border-radius: 0.5rem;
+	color: var(--text-rose-3);
+	background: transparent;
+	cursor: pointer;
+	font-weight: 750;
+}
+.resource-card-actions button:hover {
+	background: var(--bg-rose-3);
+}
+.resource-card-actions button.danger-text {
+	color: var(--text-rose-4);
+}
+.resource-card-actions button.danger-text:hover {
+	background: var(--bg-rose-4);
+}
+.resource-card-actions.icon-only-actions {
+	align-items: center;
+	flex-direction: row;
+}
+.resource-card-actions.icon-only-actions button {
+	width: 2.75rem;
+	min-width: 2.75rem;
+	height: 2.75rem;
+	justify-content: center;
+	padding: 0;
+}
+.step-label {
+	margin: 0 0 0.35rem;
+	color: var(--text-rose-4);
+	font-size: 0.78rem;
+	font-weight: 850;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+@media (max-width: 36rem) {
+	.details-content-section {
+		padding: 1rem;
+		border-radius: 1rem;
+	}
+	.resource-card-actions {
+		align-items: stretch;
+		flex-direction: column;
+	}
+	.resource-card-actions button {
+		justify-content: center;
+	}
+}
+.content-sections > li.is-dragging,
+.content-steps > li.is-dragging,
+.instruction-list > li.is-dragging,
+.materials-list > li.is-dragging {
+	position: relative;
+	z-index: 2;
+	border-radius: 0.6rem;
+	background: var(--bg-white-2);
+	box-shadow: 0 0.6rem 1.4rem var(--shadow-4);
+}

@@ -1,0 +1,217 @@
+.content-sections,
+.content-steps,
+.content-block-steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.content-sections {
+	display: grid;
+	gap: 1rem;
+	margin-top: 1.25rem;
+}
+.content-sections > li,
+.content-steps > li {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.4rem;
+}
+.content-sections > li {
+	padding: 0.8rem;
+	border: 1px solid var(--border-orange-1);
+	border-radius: 1rem;
+	background: var(--bg-neutral-4);
+}
+.content-section {
+	flex: 1;
+	min-width: 0;
+}
+.content-section-heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+}
+.content-section-heading h3 {
+	overflow-wrap: anywhere;
+	margin: 0.4rem 0 0;
+	font-size: 1.15rem;
+}
+.content-section-heading p {
+	margin: 0.2rem 0 0;
+	color: var(--text-neutral-6);
+	font-size: 0.88rem;
+}
+.content-section .resource-card-actions,
+.glossary .resource-card-actions {
+	flex-direction: row;
+	margin-left: auto;
+	padding: 0;
+	border: 0;
+}
+.content-section-empty {
+	margin: 0.8rem 0 0;
+	padding: 0.8rem 0.9rem;
+	border: 1px dashed var(--border-neutral-2);
+	border-radius: 0.7rem;
+	color: var(--text-neutral-6);
+}
+.content-steps {
+	margin-top: 0.8rem;
+	border-top: 1px solid var(--border-orange-2);
+}
+.content-steps > li {
+	flex-wrap: wrap;
+	padding: 0.7rem 0;
+	border-bottom: 1px solid var(--border-orange-2);
+}
+.content-step-copy {
+	flex: 1 1 12rem;
+	min-width: 0;
+}
+.content-step-copy p {
+	overflow-wrap: anywhere;
+	margin: 0.2rem 0 0;
+	white-space: pre-line;
+}
+.content-step-meta {
+	color: var(--text-neutral-6);
+	font-size: 0.86rem;
+	font-weight: 750;
+}
+.content-step-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.45rem;
+	overflow-wrap: anywhere;
+	margin: 0.4rem 0 0;
+	padding: 0.4rem 0.6rem;
+	border-radius: 0.5rem;
+	color: var(--text-orange-1);
+	background: var(--bg-orange-3);
+	font-size: 0.86rem;
+	white-space: pre-line;
+}
+.content-step-note svg {
+	flex: 0 0 auto;
+	margin-top: 0.15rem;
+}
+.content-step-note span {
+	min-width: 0;
+}
+.content-guidance {
+	padding-left: 0.7rem;
+	border-left: 3px dashed var(--border-orange-4);
+}
+.content-guidance.is-action {
+	border-left: 3px solid var(--border-rose-4);
+}
+.content-view > li {
+	display: block;
+}
+.content-view .content-section-heading h3 {
+	margin-top: 0;
+}
+.content-view .content-steps > li {
+	display: block;
+}
+.content-view .content-steps > li:last-child {
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+.content-loading {
+	margin: 1.25rem 0 0;
+	color: var(--text-neutral-6);
+}
+.content-legend {
+	margin-top: 1.25rem;
+	padding: 0.9rem 1rem;
+	border-radius: 0.9rem;
+	background: var(--bg-neutral-1);
+}
+.content-legend h3 {
+	margin: 0 0 0.6rem;
+	font-size: 1rem;
+}
+.content-legend dl {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+	gap: 0.4rem 1rem;
+	margin: 0;
+}
+.content-legend dl > div {
+	display: flex;
+	flex-wrap: wrap;
+	align-content: flex-start;
+	column-gap: 0.4rem;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.content-legend dt {
+	font-weight: 800;
+}
+.content-legend dd {
+	margin: 0;
+	min-width: 0;
+}
+.content-legend .content-legend-definition {
+	flex-basis: 100%;
+	color: var(--text-rose-2);
+	font-size: 0.86rem;
+	white-space: pre-line;
+}
+.content-block-steps {
+	margin-top: 0.6rem;
+	padding-left: 0.8rem;
+	border-left: 3px solid var(--border-green-1);
+}
+.content-steps > li > .content-block-steps {
+	flex-basis: 100%;
+	min-width: 0;
+}
+.content-block-steps > .content-steps {
+	margin-top: 0;
+	border-top: 0;
+}
+.content-block-steps > .content-steps > li {
+	padding: 0;
+	border-bottom: 0;
+}
+.content-block-steps .content-section-empty {
+	margin-top: 0;
+}
+.glossary {
+	margin-top: 1.5rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--border-orange-2);
+}
+.glossary-heading,
+.glossary-list > li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+}
+.glossary-heading h3 {
+	margin: 0;
+	font-size: 1.1rem;
+}
+.glossary-heading p {
+	margin: 0.2rem 0 0;
+	color: var(--text-neutral-6);
+	font-size: 0.88rem;
+}
+.glossary-list {
+	margin: 0.8rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.glossary-list > li {
+	padding: 0.6rem 0;
+	border-top: 1px solid var(--border-orange-2);
+}
+.content-block-steps > .content-steps > li + li {
+	margin-top: 0.6rem;
+}

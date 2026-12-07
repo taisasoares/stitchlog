@@ -1,13 +1,3 @@
-export class Tag {
-  constructor(
-    private id: number,
-    private name: string,
-    private created_at: Date,
-  ) {}
+import { NamedItem } from '../named-catalog/named-item';
 
-  getId(): number { return this.id; }
-  getName(): string { return this.name; }
-  getCreatedAt(): Date { return this.created_at; }
-
-  setName(name: string): void { this.name = name; }
-}
+export class Tag extends NamedItem {}

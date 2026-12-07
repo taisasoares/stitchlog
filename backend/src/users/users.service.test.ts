@@ -8,12 +8,11 @@ import { UsersService } from './users.service';
 type RepositoryStub = ConstructorParameters<typeof UsersService>[0];
 
 function makeUser(id: number, email = `user${id}@example.com`): User {
-  return new User(id, `User ${id}`, email, 'stored-hash', false, new Date('2026-01-01'));
+  return new User(id, `User ${id}`, email, 'stored-hash', new Date('2026-01-01'));
 }
 
 function stubRepository(overrides: Partial<RepositoryStub> = {}): RepositoryStub {
   return {
-    findAll: async () => [],
     findById: async () => null,
     findByEmail: async () => null,
     create: async () => { throw new Error('Unexpected create'); },
@@ -22,6 +21,15 @@ function stubRepository(overrides: Partial<RepositoryStub> = {}): RepositoryStub
     ...overrides,
   };
 }
+
+const storage = (overrides = {}) => ({
+  write: async () => 'new.png',
+  read: async () => Buffer.alloc(0),
+  delete: async () => {},
+  ...overrides,
+});
+const noImages = { findFilenamesByUserId: async () => [] };
+const passwordIs = (expected: string) => async (password: string) => password === expected;
 
 function hasCode(code: string): (error: unknown) => boolean {
   return (error) => error instanceof AppError && error.code === code;
@@ -66,17 +74,37 @@ test('rejects duplicate emails', async () => {
 test('returns 404 for a missing user', async () => {
   const service = new UsersService(stubRepository());
 
-  await assert.rejects(service.getUserById(999), hasCode('USER_NOT_FOUND'));
+  await assert.rejects(service.getUserById(999, 999), hasCode('USER_NOT_FOUND'));
 });
 
-test('forbids updating another user', async () => {
+test('hides other accounts from reads, updates and deletion', async () => {
   const repository = stubRepository({ findById: async () => makeUser(2) });
   const service = new UsersService(repository);
 
+  await assert.rejects(service.getUserById(2, 1), hasCode('USER_NOT_FOUND'));
   await assert.rejects(
     service.updateUser(2, 1, { name: 'Changed', email: 'user2@example.com' }),
-    hasCode('FORBIDDEN'),
+    hasCode('USER_NOT_FOUND'),
   );
+  await assert.rejects(service.deleteUser(2, 1), hasCode('USER_NOT_FOUND'));
+});
+
+test('deleting an account removes its image files after the records', async () => {
+  const log: string[] = [];
+  const service = new UsersService(
+    stubRepository({
+      findById: async () => makeUser(1),
+      delete: async () => { log.push('delete user'); return true; },
+    }),
+    async () => 'hash',
+    { findFilenamesByUserId: async () => { log.push('list files'); return ['a.png', 'b.png']; } },
+    storage({ delete: async (filename: string) => { log.push(`remove ${filename}`); } }),
+    passwordIs('current-password'),
+  );
+
+  await service.deleteUser(1, 1, 'current-password');
+
+  assert.deepEqual(log, ['list files', 'delete user', 'remove a.png', 'remove b.png']);
 });
 
 test('updates the owner with a hashed password', async () => {
@@ -88,12 +116,15 @@ test('updates the owner with a hashed password', async () => {
       return makeUser(id, data.email);
     },
   });
-  const service = new UsersService(repository, async () => 'updated-hash');
+  const service = new UsersService(
+    repository, async () => 'updated-hash', noImages, storage(), passwordIs('current-password'),
+  );
 
   const result = await service.updateUser(1, 1, {
     name: ' Updated ',
     email: ' UPDATED@EXAMPLE.COM ',
     password: 'updated-password',
+    currentPassword: 'current-password',
   });
 
   assert.deepEqual(updatedData, {
@@ -102,4 +133,26 @@ test('updates the owner with a hashed password', async () => {
     passwordHash: 'updated-hash',
   });
   assert.equal(result.email, 'updated@example.com');
+});
+
+test('changing e-mail or password and deleting require the current password', async () => {
+  const repository = stubRepository({
+    findById: async () => makeUser(1),
+    update: async (id, data) => makeUser(id, data.email),
+  });
+  const service = new UsersService(
+    repository, async () => 'hash', noImages, storage(), passwordIs('right'),
+  );
+  const same = { name: 'Renamed', email: 'USER1@example.com' };
+
+  await service.updateUser(1, 1, same);
+  for (const attempt of [
+    service.updateUser(1, 1, { ...same, email: 'other@example.com' }),
+    service.updateUser(1, 1, { ...same, password: 'new-password', currentPassword: 'wrong' }),
+    service.deleteUser(1, 1),
+    service.deleteUser(1, 1, 'wrong'),
+  ]) {
+    await assert.rejects(attempt, (error: unknown) => error instanceof AppError
+      && error.code === 'CURRENT_PASSWORD_INVALID' && error.statusCode === 403);
+  }
 });

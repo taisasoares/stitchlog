@@ -1,0 +1,90 @@
+.create-option-dialog,
+.confirm-dialog,
+.editor-modal {
+	padding: 0;
+	color: var(--text-neutral-2);
+	background: var(--bg-neutral-4);
+	box-shadow: 0 1.5rem 4rem var(--shadow-6);
+}
+.create-option-dialog::backdrop,
+.confirm-dialog::backdrop,
+.editor-modal::backdrop {
+	background: var(--bg-rose-6);
+	backdrop-filter: blur(3px);
+}
+.create-option-dialog {
+	width: min(31rem, calc(100% - 2rem));
+	border: 1px solid var(--border-orange-6);
+	border-radius: 1.2rem;
+}
+.create-option-dialog form {
+	display: grid;
+	gap: 1.25rem;
+	padding: 1.4rem;
+}
+.dialog-heading {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: start;
+	gap: 0.8rem;
+}
+.dialog-heading > span {
+	display: grid;
+	width: 2.5rem;
+	height: 2.5rem;
+	place-items: center;
+	border-radius: 0.7rem;
+	color: var(--text-rose-3);
+	background: var(--bg-rose-3);
+}
+.dialog-heading h2 {
+	margin: 0.1rem 0 0;
+	font-size: 1.25rem;
+}
+.dialog-heading p {
+	margin: 0.35rem 0 0;
+	color: var(--text-neutral-6);
+	font-size: 0.88rem;
+	line-height: 1.45;
+}
+.dialog-close {
+	display: grid;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	place-items: center;
+	border: 0;
+	border-radius: 50%;
+	color: var(--text-rose-3);
+	background: transparent;
+	cursor: pointer;
+}
+.dialog-close:hover {
+	background: var(--bg-orange-3);
+}
+.dialog-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.7rem;
+	padding-top: 0.25rem;
+}
+.dialog-actions > * {
+	min-height: 2.75rem;
+}
+.dialog-actions .primary-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin: 0;
+}
+@media (max-width: 36rem) {
+	.dialog-actions {
+		align-items: stretch;
+		flex-direction: column-reverse;
+	}
+	.dialog-actions > * {
+		justify-content: center;
+		width: 100%;
+		text-align: center;
+	}
+}

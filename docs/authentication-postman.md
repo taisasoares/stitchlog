@@ -31,12 +31,13 @@ as variáveis `baseUrl`, `email`, `password`, `token`, `userId`, `userName` e
 
 Execute as requisições na ordem em que aparecem:
 
-1. **Login válido** — espera `200`, salva `token`, `userId`, `userName` e
+1. **Login válido**: espera `200`, salva `token`, `userId`, `userName` e
    `userEmail` automaticamente.
-2. **Login inválido** — espera `401 INVALID_CREDENTIALS`.
-3. **Rota pública sem token** — espera `200` em `GET /api/users`.
-4. **Rota privada sem token** — espera `401 AUTH_TOKEN_REQUIRED`.
-5. **Rota privada com token** — envia `Authorization: Bearer {{token}}` e espera
+2. **Login inválido**: espera `401 INVALID_CREDENTIALS`.
+3. **Leitura sem token**: espera `401 AUTH_TOKEN_REQUIRED` em `GET /api/recipes`.
+   Somente o cadastro de conta e o login são públicos.
+4. **Rota privada sem token**: espera `401 AUTH_TOKEN_REQUIRED`.
+5. **Rota privada com token**: envia `Authorization: Bearer {{token}}` e espera
    `200` ao atualizar a conta autenticada com os mesmos dados.
 
 O script da requisição de login válido salva o token assim:

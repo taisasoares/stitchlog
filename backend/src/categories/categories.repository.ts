@@ -1,40 +1,27 @@
-import { pool } from '../db';
+import { NamedCatalogRepository } from '../named-catalog/named-catalog.repository';
+import { withTransaction } from '../transaction';
 import { Category } from './categories.entity';
 
-interface CategoryRow {
-  id: number;
-  name: string;
-  created_at: Date;
-}
-
-export class CategoriesRepository {
-  async findAll(): Promise<Category[]> {
-    const result = await pool.query<CategoryRow>(`
-      SELECT id, name, created_at
-      FROM categories
-      ORDER BY name;
-    `);
-
-    return result.rows.map((row) => this.toEntity(row));
+export class CategoriesRepository extends NamedCatalogRepository<Category> {
+  constructor() {
+    super('categories', Category);
   }
 
-  async findById(id: number): Promise<Category | null> {
-    const result = await pool.query<CategoryRow>(`
-      SELECT id, name, created_at
-      FROM categories
-      WHERE id = $1
-      LIMIT 1;
-    `, [id]);
-
-    const row = result.rows[0];
-    return row ? this.toEntity(row) : null;
-  }
-
-  private toEntity(row: CategoryRow): Category {
-    return new Category(
-      row.id,
-      row.name,
-      row.created_at,
-    );
+  async delete(id: number, userId: number): Promise<boolean> {
+    return withTransaction(async (client) => {
+      await client.query(
+        'SELECT 1 FROM categories WHERE id = $1 AND user_id = $2 FOR UPDATE;',
+        [id, userId],
+      );
+      await client.query(
+        'UPDATE recipes SET category_id = NULL WHERE category_id = $1 AND user_id = $2;',
+        [id, userId],
+      );
+      const result = await client.query(
+        'DELETE FROM categories WHERE id = $1 AND user_id = $2;',
+        [id, userId],
+      );
+      return result.rowCount === 1;
+    });
   }
 }

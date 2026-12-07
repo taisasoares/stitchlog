@@ -9,13 +9,12 @@ const JWT_SECRET = 'test-secret-with-enough-entropy';
 const PASSWORD = 'stitchlog123';
 const PASSWORD_HASH = '$2b$12$fAU8yq8CdsHNizj63CeJUO.acoR3o6XZ5TMA9eIrBYw25LqxSydom';
 
-function createUser(passwordResetRequired = false): User {
+function createUser(): User {
   return new User(
     1,
     'Taisa',
     'taisa@example.com',
     PASSWORD_HASH,
-    passwordResetRequired,
     new Date('2026-01-01T00:00:00.000Z'),
   );
 }
@@ -36,7 +35,7 @@ test('login returns a JWT and public user data for valid credentials', async () 
   assert.equal(result.user.id, 1);
 });
 
-test('login rejects invalid credentials and users requiring password reset', async () => {
+test('login rejects invalid credentials', async () => {
   const isInvalidCredentials = (error: unknown) => error instanceof AppError
     && error.code === 'INVALID_CREDENTIALS';
 
@@ -45,7 +44,7 @@ test('login rejects invalid credentials and users requiring password reset', asy
     isInvalidCredentials,
   );
   await assert.rejects(
-    createService(createUser(true)).login('taisa@example.com', PASSWORD),
+    createService(null).login('taisa@example.com', PASSWORD),
     isInvalidCredentials,
   );
 });
