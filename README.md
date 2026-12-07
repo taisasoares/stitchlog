@@ -9,6 +9,12 @@ organiza-as e acompanha o progresso enquanto produz uma peça.
 O projeto é composto por uma API e dois clientes, web e mobile. A API e a interface web estão
 prontas; **o aplicativo mobile ainda não foi desenvolvido**.
 
+## Telas
+
+![Biblioteca de receitas](docs/images/stitchlog.png)
+
+![Detalhes de uma receita](docs/images/stitchlog_detalhes.png)
+
 ## Documentação
 
 - [Arquitetura, regras do domínio e modelo de dados](docs/arquitetura.md)
@@ -214,8 +220,6 @@ npm run lint
 npm run build
 ```
 ## Modelo de dados
-
-`schema_migrations`, o controle interno das migrations.
 
 ```mermaid
 erDiagram
