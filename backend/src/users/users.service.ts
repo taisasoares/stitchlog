@@ -1,5 +1,10 @@
 import bcrypt from 'bcrypt';
 import { AppError } from '../errors/AppError';
+import { isUniqueViolation } from '../errors/pg-errors';
+import { userNotFoundError } from '../errors/not-found';
+import { deleteImageFiles } from '../images/image-files';
+import { ImageStorage } from '../images/image.storage';
+import { RecipeImagesRepository } from '../recipe-images/recipe-images.repository';
 import { PublicUserData, User } from './users.entity';
 import {
   CreateUserData,
@@ -19,33 +24,30 @@ export interface UpdateUserInput {
   name: string;
   email: string;
   password?: string;
+  currentPassword?: string;
 }
 
 type UsersDataSource = Pick<
   UsersRepository,
-  'findAll' | 'findById' | 'findByEmail' | 'create' | 'update' | 'delete'
+  'findById' | 'findByEmail' | 'create' | 'update' | 'delete'
 >;
 
 type PasswordHasher = (password: string, saltRounds: number) => Promise<string>;
-
-interface DatabaseError {
-  code?: string;
-  constraint?: string;
-}
+type RecipeImagesDataSource = Pick<RecipeImagesRepository, 'findFilenamesByUserId'>;
+type ImageStorageDataSource = Pick<ImageStorage, 'delete'>;
+type PasswordVerifier = (password: string, hash: string) => Promise<boolean>;
 
 export class UsersService {
   constructor(
     private readonly repository: UsersDataSource = new UsersRepository(),
     private readonly hashPassword: PasswordHasher = bcrypt.hash,
+    private readonly imagesRepository: RecipeImagesDataSource = new RecipeImagesRepository(),
+    private readonly imageStorage: ImageStorageDataSource = new ImageStorage(),
+    private readonly verifyPassword: PasswordVerifier = bcrypt.compare,
   ) {}
 
-  async listAllUsers(): Promise<PublicUserData[]> {
-    const users = await this.repository.findAll();
-    return users.map((user) => user.toPublicData());
-  }
-
-  async getUserById(id: number): Promise<PublicUserData> {
-    const user = await this.findUserOrFail(id);
+  async getUserById(id: number, authenticatedUserId: number): Promise<PublicUserData> {
+    const user = await this.findOwnAccount(id, authenticatedUserId);
     return user.toPublicData();
   }
 
@@ -73,9 +75,12 @@ export class UsersService {
     authenticatedUserId: number,
     input: UpdateUserInput,
   ): Promise<PublicUserData> {
-    await this.findAuthorizedUserOrFail(id, authenticatedUserId);
+    const current = await this.findOwnAccount(id, authenticatedUserId);
 
     const email = this.normalizeEmail(input.email);
+    if (input.password !== undefined || email !== this.normalizeEmail(current.getEmail())) {
+      await this.assertCurrentPassword(current, input.currentPassword);
+    }
     await this.ensureEmailAvailable(email, id);
 
     const data: UpdateUserData = {
@@ -89,7 +94,7 @@ export class UsersService {
 
     try {
       const user = await this.repository.update(id, data);
-      if (!user) throw this.userNotFoundError();
+      if (!user) throw userNotFoundError();
       return user.toPublicData();
     } catch (error) {
       this.rethrowDuplicateEmail(error);
@@ -97,28 +102,29 @@ export class UsersService {
     }
   }
 
-  async deleteUser(id: number, authenticatedUserId: number): Promise<void> {
-    await this.findAuthorizedUserOrFail(id, authenticatedUserId);
+  async deleteUser(
+    id: number,
+    authenticatedUserId: number,
+    currentPassword?: string,
+  ): Promise<void> {
+    const user = await this.findOwnAccount(id, authenticatedUserId);
+    await this.assertCurrentPassword(user, currentPassword);
+    const filenames = await this.imagesRepository.findFilenamesByUserId(id);
     const deleted = await this.repository.delete(id);
-    if (!deleted) throw this.userNotFoundError();
+    if (!deleted) throw userNotFoundError();
+    await deleteImageFiles(this.imageStorage, filenames);
   }
 
-  private async findUserOrFail(id: number): Promise<User> {
-    const user = await this.repository.findById(id);
-    if (!user) throw this.userNotFoundError();
+  private async findOwnAccount(id: number, authenticatedUserId: number): Promise<User> {
+    const user = id === authenticatedUserId ? await this.repository.findById(id) : null;
+    if (!user) throw userNotFoundError();
     return user;
   }
 
-  private async findAuthorizedUserOrFail(id: number, authenticatedUserId: number): Promise<User> {
-    const user = await this.findUserOrFail(id);
-    if (id !== authenticatedUserId) {
-      throw new AppError(
-        'Você não tem autorização para modificar este usuário.',
-        403,
-        'FORBIDDEN',
-      );
+  private async assertCurrentPassword(user: User, password?: string): Promise<void> {
+    if (!password || !await this.verifyPassword(password, user.getPasswordHash())) {
+      throw new AppError('Senha atual incorreta.', 403, 'CURRENT_PASSWORD_INVALID');
     }
-    return user;
   }
 
   private async ensureEmailAvailable(email: string, currentUserId?: number): Promise<void> {
@@ -133,20 +139,12 @@ export class UsersService {
   }
 
   private rethrowDuplicateEmail(error: unknown): void {
-    const databaseError = error as DatabaseError;
-    if (
-      databaseError?.code === '23505'
-      && ['users_email_key', 'users_email_lower_key'].includes(databaseError.constraint ?? '')
-    ) {
+    if (isUniqueViolation(error, 'users_email_lower_key')) {
       throw this.duplicateEmailError();
     }
   }
 
   private duplicateEmailError(): AppError {
     return new AppError('Este e-mail já está cadastrado.', 409, 'EMAIL_ALREADY_EXISTS');
-  }
-
-  private userNotFoundError(): AppError {
-    return new AppError('Usuário não encontrado.', 404, 'USER_NOT_FOUND');
   }
 }

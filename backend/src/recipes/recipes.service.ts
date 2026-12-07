@@ -1,50 +1,63 @@
+import { categoryNotFoundError, materialNotFoundError, recipeNotFoundError, tagNotFoundError } from '../errors/not-found';
+import { RecipeAccess } from '../access/recipe-access';
 import { AppError } from '../errors/AppError';
+import { isForeignKeyViolation } from '../errors/pg-errors';
+import { deletedAccountError } from '../errors/deletedAccountError';
+import { Page, Paged } from '../http/pagination';
 import { CategoriesRepository } from '../categories/categories.repository';
 import { Recipe } from './recipes.entity';
-import { RecipesRepository, RecipeWriteData } from './recipes.repository';
+import { RecipeDifficulty } from './recipes.constants';
+import {
+  ContentConflictError,
+  RecipeFilters,
+  RecipeRelations,
+  RecipesRepository,
+  RecipeWriteData,
+} from './recipes.repository';
 
-export interface RecipeInput {
+export interface RecipeInput extends RecipeRelations {
   title: string;
   description: string | null;
-  difficulty: string;
-  categoryId: number;
+  difficulty: RecipeDifficulty;
+  categoryId: number | null;
 }
 
 type RecipesDataSource = Pick<
   RecipesRepository,
-  'findAll' | 'findById' | 'findOwnerIdById' | 'create' | 'update' | 'delete'
+  'findAll' | 'findById' | 'create' | 'update' | 'moveToTrash'
 >;
 type CategoriesDataSource = Pick<CategoriesRepository, 'findById'>;
-
-interface DatabaseError {
-  code?: string;
-  constraint?: string;
-}
+type RecipeAccessPolicy = Pick<RecipeAccess, 'assertCanManage'>;
 
 export class RecipesService {
   constructor(
     private readonly repository: RecipesDataSource = new RecipesRepository(),
     private readonly categoriesRepository: CategoriesDataSource = new CategoriesRepository(),
+    private readonly access: RecipeAccessPolicy = new RecipeAccess(),
   ) {}
 
-  async listAllRecipes(): Promise<Recipe[]> {
-    return this.repository.findAll();
+  async listAllRecipes(
+    userId: number,
+    filters: RecipeFilters = {},
+    page?: Page,
+  ): Promise<Paged<Recipe>> {
+    return this.repository.findAll(userId, filters, page);
   }
 
-  async getRecipeById(id: number): Promise<Recipe> {
-    const recipe = await this.repository.findById(id);
-    if (!recipe) throw this.recipeNotFoundError();
+  async getRecipeById(id: number, userId: number): Promise<Recipe> {
+    const recipe = await this.repository.findById(id, userId);
+    if (!recipe) throw recipeNotFoundError();
     return recipe;
   }
 
   async createRecipe(userId: number, input: RecipeInput): Promise<Recipe> {
-    await this.ensureCategoryExists(input.categoryId);
+    await this.ensureOwnCategory(input.categoryId, userId);
 
     try {
-      return await this.repository.create({
-        ...this.normalizeInput(input),
-        userId,
-      });
+      return await this.repository.create(
+        { ...this.normalizeInput(input), userId },
+        { ...this.relationsOf(input), baseVersionId: undefined },
+      );
     } catch (error) {
       this.rethrowWriteError(error);
     }
@@ -55,17 +68,17 @@ export class RecipesService {
     authenticatedUserId: number,
     input: RecipeInput,
   ): Promise<Recipe> {
-    await this.ensureRecipeOwner(id, authenticatedUserId);
-
-    await this.ensureCategoryExists(input.categoryId);
+    await this.access.assertCanManage(authenticatedUserId, id);
+    await this.ensureOwnCategory(input.categoryId, authenticatedUserId);
 
     try {
       const recipe = await this.repository.update(
         id,
         authenticatedUserId,
         this.normalizeInput(input),
+        this.relationsOf(input),
       );
-      if (!recipe) throw this.recipeNotFoundError();
+      if (!recipe) throw recipeNotFoundError();
       return recipe;
     } catch (error) {
       if (error instanceof AppError) throw error;
@@ -74,59 +87,46 @@ export class RecipesService {
   }
 
   async deleteRecipe(id: number, authenticatedUserId: number): Promise<void> {
-    await this.ensureRecipeOwner(id, authenticatedUserId);
-    const deleted = await this.repository.delete(id, authenticatedUserId);
-    if (!deleted) throw this.recipeNotFoundError();
+    await this.access.assertCanManage(authenticatedUserId, id);
+    const moved = await this.repository.moveToTrash(id, authenticatedUserId);
+    if (!moved) throw recipeNotFoundError();
   }
 
   private normalizeInput(input: RecipeInput): RecipeWriteData {
     return {
       title: input.title.trim(),
       description: input.description?.trim() || null,
-      difficulty: input.difficulty.trim(),
+      difficulty: input.difficulty,
       categoryId: input.categoryId,
     };
   }
 
-  private async ensureCategoryExists(categoryId: number): Promise<void> {
-    const category = await this.categoriesRepository.findById(categoryId);
-    if (!category) throw this.categoryNotFoundError();
+  private relationsOf({ tagIds, materials, content, baseVersionId }: RecipeInput): RecipeRelations {
+    return { tagIds, materials, content, baseVersionId };
   }
 
-  private async ensureRecipeOwner(id: number, authenticatedUserId: number): Promise<void> {
-    const ownerId = await this.repository.findOwnerIdById(id);
-    if (ownerId === null) throw this.recipeNotFoundError();
-    if (ownerId !== authenticatedUserId) {
-      throw new AppError(
-        'Você não tem autorização para modificar esta receita.',
-        403,
-        'FORBIDDEN',
-      );
-    }
+  private async ensureOwnCategory(categoryId: number | null, userId: number): Promise<void> {
+    if (categoryId === null) return;
+    const category = await this.categoriesRepository.findById(categoryId, userId);
+    if (!category) throw categoryNotFoundError();
   }
 
   private rethrowWriteError(error: unknown): never {
-    const databaseError = error as DatabaseError;
-    if (databaseError?.code === '23503') {
-      if (databaseError.constraint === 'recipes_category_id_fkey') {
-        throw this.categoryNotFoundError();
-      }
-      if (databaseError.constraint === 'recipes_user_id_fkey') {
-        throw new AppError(
-          'Token de autenticação inválido.',
-          401,
-          'INVALID_TOKEN',
-        );
-      }
+    if (error instanceof ContentConflictError) {
+      throw new AppError(
+        'A receita foi alterada em outro lugar. Recarregue antes de salvar.',
+        409,
+        'RECIPE_CONTENT_CONFLICT',
+      );
     }
+    if (isForeignKeyViolation(error, 'recipe_tags_tag_id_fkey')) {
+      throw tagNotFoundError();
+    }
+    if (isForeignKeyViolation(error, 'recipe_materials_material_id_fkey')) {
+      throw materialNotFoundError();
+    }
+    if (isForeignKeyViolation(error, 'recipes_category_id_fkey')) throw categoryNotFoundError();
+    if (isForeignKeyViolation(error, 'recipes_user_id_fkey')) throw deletedAccountError();
     throw error;
-  }
-
-  private recipeNotFoundError(): AppError {
-    return new AppError('Receita não encontrada.', 404, 'RECIPE_NOT_FOUND');
-  }
-
-  private categoryNotFoundError(): AppError {
-    return new AppError('Categoria não encontrada.', 404, 'CATEGORY_NOT_FOUND');
   }
 }

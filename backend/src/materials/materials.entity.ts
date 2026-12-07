@@ -1,18 +1,13 @@
-export type MaterialKind = 'material' | 'tool';
+import { NamedItem } from '../named-catalog/named-item';
 
-export class Material {
+export class Material extends NamedItem {}
+
+export class RecipeMaterial {
   constructor(
-    private id: number,
-    private name: string,
-    private kind: MaterialKind,
-    private created_at: Date,
+    public readonly id: number,
+    public readonly name: string,
+    public readonly quantity: number | null,
+    public readonly notes: string | null,
+    public readonly position: number,
   ) {}
-
-  getId(): number { return this.id; }
-  getName(): string { return this.name; }
-  getKind(): MaterialKind { return this.kind; }
-  getCreatedAt(): Date { return this.created_at; }
-
-  setName(name: string): void { this.name = name; }
-  setKind(kind: MaterialKind): void { this.kind = kind; }
 }

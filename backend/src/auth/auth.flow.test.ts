@@ -17,7 +17,6 @@ function createUser(): User {
     'Taisa',
     'taisa@example.com',
     PASSWORD_HASH,
-    false,
     new Date('2026-01-01T00:00:00.000Z'),
   );
 }

@@ -29,41 +29,11 @@ async function run() {
   );
   const applied = new Set(appliedResult.rows.map((row) => row.filename));
 
-  // Compatibilidade com bancos criados antes da tabela de controle de migrations.
-  if (applied.size === 0) {
-    const legacyResult = await client.query<{
-      recipes_exists: boolean;
-      users_exists: boolean;
-      user_id_exists: boolean;
-    }>(`
-      SELECT
-        to_regclass('recipes') IS NOT NULL AS recipes_exists,
-        to_regclass('users') IS NOT NULL AS users_exists,
-        EXISTS (
-          SELECT 1
-          FROM information_schema.columns
-          WHERE table_schema = current_schema()
-            AND table_name = 'recipes'
-            AND column_name = 'user_id'
-        ) AS user_id_exists
-    `);
-    const legacy = legacyResult.rows[0];
-
-    if (legacy.recipes_exists) {
-      await client.query(
-        'INSERT INTO schema_migrations (filename) VALUES ($1) ON CONFLICT DO NOTHING',
-        ['001_create_recipes.sql']
-      );
-      applied.add('001_create_recipes.sql');
-    }
-
-    if (legacy.users_exists && legacy.user_id_exists) {
-      await client.query(
-        'INSERT INTO schema_migrations (filename) VALUES ($1) ON CONFLICT DO NOTHING',
-        ['002_create_users_add_fk.sql']
-      );
-      applied.add('002_create_users_add_fk.sql');
-    }
+  if (applied.has('001_create_recipes.sql')) {
+    throw new Error(
+      'Este banco usa o histórico antigo de migrations. Apague-o, crie um banco vazio e '
+      + 'rode as migrations novamente.',
+    );
   }
 
   for (const file of files) {

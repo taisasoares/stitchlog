@@ -1,0 +1,274 @@
+.settings-page {
+	max-width: 72rem;
+	margin: 0 auto;
+}
+.settings-page > h1 {
+	margin-bottom: 1.5rem;
+	font-size: clamp(2rem, 5vw, 2.75rem);
+}
+.settings-layout {
+	display: grid;
+	grid-template-columns: 16rem minmax(0, 1fr);
+	align-items: start;
+	gap: 1.5rem;
+}
+.settings-sidebar,
+.settings-page .settings-card {
+	border: 1px solid var(--border-orange-1);
+	border-radius: 1.1rem;
+	background: var(--bg-white-2);
+	box-shadow: 0 0.55rem 1.5rem var(--shadow-1);
+}
+.settings-sidebar {
+	position: sticky;
+	top: calc(var(--header-height) + 1rem);
+	display: grid;
+	gap: 1rem;
+	padding: 1rem;
+}
+.settings-identity {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	gap: 0.75rem;
+	padding-bottom: 1rem;
+	border-bottom: 1px solid var(--border-orange-2);
+}
+.settings-identity > div {
+	display: grid;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.settings-identity > div span {
+	color: var(--text-neutral-6);
+	font-size: 0.85rem;
+}
+.settings-identity > div small {
+	margin-top: 0.15rem;
+	color: var(--text-neutral-6);
+	font-size: 0.72rem;
+}
+.settings-avatar {
+	display: grid;
+	flex: 0 0 auto;
+	width: 3rem;
+	height: 3rem;
+	place-items: center;
+	border-radius: 50%;
+	color: var(--text-white-1);
+	background: var(--bg-rose-8);
+	font-weight: 850;
+}
+.settings-menu {
+	display: grid;
+	gap: 0.25rem;
+}
+.settings-menu a,
+.settings-logout {
+	display: flex;
+	min-height: 2.75rem;
+	align-items: center;
+	gap: 0.65rem;
+	padding: 0.55rem 0.75rem;
+	border: 0;
+	border-radius: 0.7rem;
+	color: var(--text-neutral-5);
+	background: transparent;
+	font-weight: 700;
+	text-decoration: none;
+	cursor: pointer;
+}
+.settings-menu a:hover,
+.settings-logout:hover {
+	color: var(--text-rose-3);
+	background: var(--bg-rose-4);
+}
+.settings-menu a[aria-current="page"] {
+	color: var(--text-white-1);
+	background: var(--bg-rose-8);
+}
+.settings-logout {
+	color: var(--text-rose-4);
+}
+.settings-page :is(a, button):focus-visible {
+	outline: var(--focus-ring);
+	outline-offset: 2px;
+}
+.settings-content {
+	display: grid;
+	min-width: 0;
+	gap: 1.25rem;
+}
+.settings-page .settings-card {
+	min-width: 0;
+	padding: clamp(1rem, 3vw, 1.5rem);
+}
+.settings-page .settings-card.is-danger {
+	border-color: var(--border-rose-5);
+}
+.settings-card-heading {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 1.25rem;
+}
+.settings-card-heading > span {
+	display: grid;
+	flex: 0 0 auto;
+	width: 2.5rem;
+	height: 2.5rem;
+	place-items: center;
+	border-radius: 0.75rem;
+	color: var(--text-rose-4);
+	background: var(--bg-rose-4);
+}
+.settings-card-heading > div {
+	min-width: 0;
+}
+.settings-card-heading h2 {
+	margin: 0;
+	font-size: 1.15rem;
+}
+.settings-card-heading p {
+	margin: 0.2rem 0 0;
+	color: var(--text-neutral-6);
+	font-size: 0.9rem;
+}
+.settings-form {
+	display: grid;
+	max-width: 28rem;
+	gap: 1rem;
+}
+.settings-form .primary-button {
+	justify-self: start;
+}
+.settings-page .settings-card :is(.secondary-action, .danger-button) {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	gap: 0.45rem;
+	cursor: pointer;
+}
+.settings-page button:disabled {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+.delete-account-dialog p {
+	line-height: 1.5;
+}
+
+.catalog-panel .settings-card-heading {
+	flex-wrap: wrap;
+}
+.catalog-panel .settings-card-heading > div {
+	flex: 1 1 12rem;
+}
+.catalog-add {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	padding: 0.55rem 1rem;
+	border: 0;
+	border-radius: 999px;
+	color: var(--text-white-1);
+	background: var(--bg-rose-8);
+	font-weight: 800;
+	cursor: pointer;
+}
+.catalog-status {
+	margin: 0;
+	padding: 1rem;
+	border: 1px dashed var(--border-orange-1);
+	border-radius: 0.8rem;
+	color: var(--text-neutral-6);
+	text-align: center;
+}
+.catalog-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.catalog-list li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding: 0.5rem 0;
+	border-top: 1px solid var(--border-orange-2);
+}
+.catalog-list li > span {
+	display: grid;
+	min-width: 0;
+	gap: 0.2rem;
+	overflow-wrap: anywhere;
+}
+.catalog-sortable li {
+	min-height: 3.75rem;
+	padding: 0.5rem;
+}
+.catalog-sortable li:hover {
+	background: var(--bg-orange-6);
+}
+.catalog-sortable li > span {
+	flex: 1;
+}
+.catalog-sortable .drag-handle {
+	flex: 0 0 auto;
+}
+.catalog-sortable li.is-dragging {
+	position: relative;
+	z-index: 2;
+	border-radius: 0.6rem;
+	background: var(--bg-white-1);
+	box-shadow: 0 0.3rem 1rem var(--shadow-3);
+}
+.catalog-list small {
+	color: var(--text-neutral-6);
+}
+.settings-page .catalog-list .resource-card-actions {
+	flex: 0 0 auto;
+	flex-direction: row;
+	flex-wrap: nowrap;
+	padding: 0;
+	border: 0;
+}
+
+@media (max-width: 52rem) {
+	.settings-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.settings-sidebar {
+		position: static;
+		min-width: 0;
+	}
+	.settings-menu {
+		display: flex;
+		overflow-x: auto;
+		padding: 0.2rem;
+	}
+	.settings-menu a {
+		flex: 1 0 auto;
+		justify-content: center;
+	}
+	.settings-logout {
+		justify-content: center;
+	}
+}
+
+@media (max-width: 36rem) {
+	.settings-form .primary-button {
+		justify-self: stretch;
+	}
+	.catalog-add {
+		width: 100%;
+	}
+	.settings-page .trash-panel .catalog-list li {
+		align-items: stretch;
+		flex-direction: column;
+	}
+	.settings-page .trash-panel .resource-card-actions {
+		justify-content: flex-end;
+	}
+}

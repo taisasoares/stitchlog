@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadConfig } from './config';
+import { loadConfig, parseExpiresIn } from './config';
 
 test('JWT_SECRET is required', () => {
   const previousDatabaseUrl = process.env.DATABASE_URL;
@@ -18,4 +18,10 @@ test('JWT_SECRET is required', () => {
     if (previousJwtSecret === undefined) delete process.env.JWT_SECRET;
     else process.env.JWT_SECRET = previousJwtSecret;
   }
+});
+
+test('token lifetime given only in digits means seconds', () => {
+  assert.equal(parseExpiresIn('3600'), 3600);
+  assert.equal(parseExpiresIn('2h'), '2h');
+  assert.equal(parseExpiresIn(undefined), '1h');
 });
