@@ -2,6 +2,7 @@ import type { Page, PageRequest } from '@web/types/page';
 import type { Recipe, RecipeFilters, RecipeSaveInput } from '@web/types/recipe';
 
 import { apiClient } from './apiClient';
+import { bumpCoverVersion } from './coverVersion';
 
 export async function listRecipes(params: RecipeFilters & PageRequest, signal?: AbortSignal): Promise<Page<Recipe>> {
   const response = await apiClient.get<Page<Recipe>>('/recipes', { params, signal });
@@ -39,9 +40,11 @@ export async function uploadRecipeImage(recipeId: number, image: RecipeImageFile
     transformRequest: (data: unknown) => data,
     timeout: 60_000,
   });
+  bumpCoverVersion(recipeId);
   return response.data;
 }
 
 export async function deleteRecipeImage(recipeId: number): Promise<void> {
   await apiClient.delete(`/recipes/${recipeId}/image`);
+  bumpCoverVersion(recipeId);
 }

@@ -7,7 +7,7 @@ import { notify } from '../services/notify';
 const NONE: ReadonlySet<number> = new Set();
 
 export function useFavorites(userId: number | undefined) {
-  const [loaded, setLoaded] = useState<{ userId: number | null; ids: ReadonlySet<number>; failed?: boolean }>({ userId: null, ids: NONE });
+  const [loaded, setLoaded] = useState<{ userId: number | null; ids: ReadonlySet<number>; failed?: string }>({ userId: null, ids: NONE });
   const [pending, setPending] = useState<ReadonlySet<number>>(NONE);
   const [version, setVersion] = useState(0);
   const ids = loaded.userId === userId ? loaded.ids : NONE;
@@ -20,14 +20,16 @@ export function useFavorites(userId: number | undefined) {
       .then((favorites) => setLoaded({ userId, ids: new Set(favorites.map(({ id }) => id)) }))
       .catch((requestError: unknown) => {
         if (controller.signal.aborted) return;
-        setLoaded((current) => {
-          if (current.userId === userId && !current.failed) return current;
-          notify.error(getApiErrorMessage(requestError));
-          return { userId, ids: NONE, failed: true };
-        });
+        const message = getApiErrorMessage(requestError);
+        setLoaded((current) => (current.userId === userId && !current.failed ? current : { userId, ids: NONE, failed: message }));
       });
     return () => controller.abort();
   }, [userId, version]);
+
+  const failure = loaded.failed;
+  useEffect(() => {
+    if (failure) notify.error(failure);
+  }, [failure]);
 
   const reload = useCallback(() => setVersion((current) => current + 1), []);
 

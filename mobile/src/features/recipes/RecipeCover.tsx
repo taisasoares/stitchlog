@@ -6,20 +6,22 @@ import { useAuth } from '../../auth/useAuth';
 import { AppText } from '../../components/ui/AppText';
 import { API_URL } from '../../services/apiClient';
 import { getStoredToken } from '../../services/authStorage';
+import { useCoverVersion } from '../../services/coverVersion';
 import { useTheme } from '../../theme/useTheme';
 
 interface Props {
   recipeId: number;
   alt?: string;
   style?: ImageStyle;
-  version?: number;
   onStatus?: (loaded: boolean) => void;
 }
 
-export function RecipeCover({ recipeId, alt, style, version = 0, onStatus }: Props) {
+export function RecipeCover({ recipeId, alt, style, onStatus }: Props) {
   const { colors } = useTheme();
   const { user } = useAuth();
-  const [failed, setFailed] = useState(false);
+  const version = useCoverVersion(recipeId);
+  const [failedVersion, setFailedVersion] = useState<number | null>(null);
+  const failed = failedVersion === version;
   const token = getStoredToken();
 
   if (failed || !token) {
@@ -34,7 +36,7 @@ export function RecipeCover({ recipeId, alt, style, version = 0, onStatus }: Pro
       accessibilityLabel={alt}
       contentFit="cover"
       onError={() => {
-        setFailed(true);
+        setFailedVersion(version);
         onStatus?.(false);
       }}
       onLoad={() => onStatus?.(true)}
