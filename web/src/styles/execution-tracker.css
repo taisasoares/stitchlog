@@ -58,6 +58,7 @@
 }
 .execution-context {
 	margin: 0;
+	white-space: pre-line;
 	color: var(--text-neutral-6);
 	font-weight: 750;
 }
@@ -277,6 +278,9 @@
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
+.execution-timeline li small {
+	white-space: pre-line;
+}
 .execution-timeline li small,
 .execution-timeline-note,
 .execution-timeline-milestone {
@@ -312,6 +316,12 @@
 	flex: 1;
 	min-width: 0;
 	overflow-wrap: anywhere;
+}
+.execution-unit h3 span.execution-unit-label {
+	display: block;
+	color: var(--text-neutral-6);
+	font-size: 0.9rem;
+	font-weight: 400;
 }
 .execution-unit h3 small {
 	color: var(--text-neutral-6);

@@ -23,6 +23,8 @@ interface Props {
   values: MaterialFormValues
 }
 
+const QUANTITY_LIMIT_TEXT = String(MAX_INTEGER).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+
 export function MaterialFormModal(props: Props) {
   const { available, catalogIsEmpty, editing, onChange, onClose, onRequestNew, onSave, open, values } = props
   const [errors, setErrors] = useState<{ material?: string; quantity?: string }>({})
@@ -36,7 +38,7 @@ export function MaterialFormModal(props: Props) {
       material: material ? undefined : 'Selecione um material.',
       quantity: !values.quantity || quantity !== null
         ? undefined
-        : 'A quantidade deve ser um número inteiro maior que zero.',
+        : `A quantidade deve ser um número inteiro de 1 a ${QUANTITY_LIMIT_TEXT}.`,
     }
     setErrors(nextErrors)
     if (!material || nextErrors.quantity) {
@@ -75,6 +77,7 @@ export function MaterialFormModal(props: Props) {
             data-autofocus
             id="material-quantity"
             inputMode="numeric"
+            max={MAX_INTEGER}
             min="1"
             onChange={(event) => onChange({ quantity: event.target.value })}
             placeholder="Ex.: 3"

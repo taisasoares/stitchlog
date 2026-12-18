@@ -80,7 +80,7 @@ export const contentSchemas = {
     properties: {
       key,
       name: { type: 'string', maxLength: 120, example: 'Asas' },
-      units: { ...positive(50), default: 1 },
+      units: { ...positive(1000), default: 1 },
       note,
       steps: list(ref('ContentStep'), 500),
       totalRows: { type: 'integer', nullable: true, readOnly: true },

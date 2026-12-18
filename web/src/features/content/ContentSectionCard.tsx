@@ -19,7 +19,9 @@ function sectionSummary(section: Section, { totalRows }: SectionNumbering): stri
   const rows = totalRows === null
     ? 'total de carreiras definido na execução'
     : totalRows > 0 && `${totalRows} ${totalRows === 1 ? 'carreira' : 'carreiras'}${section.units > 1 ? ' em cada' : ''}`
-  return [section.units > 1 && `Faça ${section.units} unidades`, rows].filter(Boolean).join(' · ')
+  const units = section.units > 1 && `Faça ${section.units} unidades`
+  if (units && rows) return `${units} (${rows})`
+  return units || rows || ''
 }
 
 export function ContentSectionCard({ actions, editing, glossary, section }: Props) {

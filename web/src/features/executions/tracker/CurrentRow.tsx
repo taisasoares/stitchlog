@@ -46,7 +46,7 @@ export function CurrentRow({ completed, glossary, onAction, row, step }: Props) 
             {group.repeat.mode === 'fixed'
               ? ` de ${group.repeat.count}`
               : `, até ${conditionText(group.repeat.condition)}`}
-            {group.samePoint && ' · no mesmo ponto de base'}
+            {group.samePoint && ' (no mesmo ponto de base)'}
           </p>
         )}
       </div>

@@ -321,7 +321,7 @@ test('OpenAPI documents login and its responses', () => {
     login.requestBody?.content?.['application/json']?.schema,
     { $ref: '#/components/schemas/LoginRequest' },
   );
-  for (const status of ['200', '400', '401', '500']) {
+  for (const status of ['200', '400', '401', '429', '500']) {
     assert.ok(login.responses?.[status], `POST /api/login must document response ${status}`);
   }
 });

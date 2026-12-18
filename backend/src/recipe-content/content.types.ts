@@ -14,7 +14,7 @@ export const CONTENT_LIMITS = {
   stepsPerList: 500,
   instructionsPerList: 100,
   glossaryEntries: 100,
-  units: 50,
+  units: 1000,
   rowCount: 1000,
   repeatCount: 1000,
   quantity: 10_000,

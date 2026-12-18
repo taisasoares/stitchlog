@@ -64,7 +64,7 @@ export function TrashTab() {
             <li key={recipe.id}>
               <span>
                 <strong>{recipe.title}</strong>
-                <small>{recipe.category ?? 'Sem categoria'} · excluída em {formatLongDate(recipe.deleted_at)}</small>
+                <small>Excluída em {formatLongDate(recipe.deleted_at)}</small>
               </span>
               <div className="resource-card-actions">
                 <button

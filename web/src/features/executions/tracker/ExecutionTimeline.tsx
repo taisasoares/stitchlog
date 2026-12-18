@@ -73,7 +73,7 @@ function Entries({ places, state }: Props) {
     const place = places.get(item.stepKey)
     if (!occurrence || !place) return null
     const { section, step } = place
-    const unit = section.units > 1 ? ` · unidade ${item.unit}` : ''
+    const unit = section.units > 1 ? `\nunidade ${item.unit}` : ''
     return {
       title: step.kind === 'guidance' ? step.text : occurrenceTitle(occurrence, places),
       context: `${section.name}${unit}`,

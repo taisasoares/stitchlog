@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { PasswordInput } from '../components/ui/PasswordInput'
-import { getApiErrorMessage } from '../services/apiClient'
+import { formatCountdown } from '../domain/loginBlock'
+import { useLoginBlock } from '../hooks/useLoginBlock'
+import { getApiErrorMessage, getRetryAfterSeconds } from '../services/apiClient'
 
 interface LoginLocationState {
   from?: { pathname: string; search?: string; hash?: string }
@@ -16,6 +18,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const loginBlock = useLoginBlock(email, () => setError(''))
 
   const state = location.state as LoginLocationState | null
   const from = state?.from
@@ -27,6 +30,7 @@ export function LoginPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (loginBlock.blocked) return
     setError('')
     setIsSubmitting(true)
 
@@ -35,6 +39,8 @@ export function LoginPage() {
       navigate(destination, { replace: true })
     } catch (requestError) {
       setError(getApiErrorMessage(requestError))
+      const retryAfter = getRetryAfterSeconds(requestError)
+      if (retryAfter) loginBlock.start(email, retryAfter)
     } finally {
       setIsSubmitting(false)
     }
@@ -71,8 +77,10 @@ export function LoginPage() {
 
           {error && <p className="error-message" role="alert">{error}</p>}
 
-          <button className="primary-button" disabled={isSubmitting} type="submit">
-            {isSubmitting ? 'Entrando…' : 'Entrar'}
+          <button className="primary-button" disabled={isSubmitting || loginBlock.blocked} type="submit">
+            {loginBlock.blocked
+              ? `Tente novamente em ${formatCountdown(loginBlock.secondsLeft)}`
+              : isSubmitting ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
         <p className="auth-switch">Ainda não tem conta? <Link state={state} to="/register">Criar conta</Link></p>

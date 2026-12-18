@@ -77,3 +77,12 @@ O que já está escrito no backend não é repetido aqui:
 Por isso o web precisa da pasta `backend/` ao lado para rodar e gerar o build, e esses arquivos
 não podem depender de Node. Os imports usam o atalho `@shared/` (`../backend/src/`). Um arquivo novo importado do backend também precisa entrar em
 `server.fs.allow`, no `vite.config.ts`.
+
+## Código usado também pelo mobile
+
+O aplicativo `../mobile/` importa arquivos deste projeto pelo atalho `@web/`: `domain/`,
+`types/`, `features/content/contentEdits.ts`, `features/content/instructions/instructionDrafts.ts`,
+`features/recipes/editor/recipeFormValues.ts` e, em `features/executions/tracker/`,
+`chainEffect.ts` e `positionDetails.ts`. Esses arquivos **não podem depender de DOM, Vite, React
+DOM nem de `import.meta`** (inclusive os arquivos que eles importam). Lógica de tela, estilos e
+componentes continuam só no web.
