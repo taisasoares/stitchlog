@@ -116,12 +116,21 @@ test('stores quantity and notes and only deletes unlinked materials', async () =
   await request(app).delete('/api/materials/1').expect(204);
 });
 
+test('accepts the largest quantity the database stores', async () => {
+  const app = createTestApp();
+  await request(app)
+    .post('/api/recipes/10/materials')
+    .send({ materialId: 2, quantity: 2_147_483_647 })
+    .expect(201);
+});
+
 test('rejects fractional or non-positive quantities and long notes', async () => {
   const app = createTestApp();
 
   for (const body of [
     { materialId: 2, quantity: 1.5 },
     { materialId: 2, quantity: 0 },
+    { materialId: 2, quantity: 2_147_483_648 },
     { materialId: 2, notes: 'a'.repeat(301) },
   ]) {
     await request(app).post('/api/recipes/10/materials').send(body).expect(400);

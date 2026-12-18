@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { LOGIN_BLOCK_CODE } from '../domain/loginBlock'
 import {
   clearStoredSession,
   getStoredToken,
@@ -6,7 +7,7 @@ import {
 } from './authStorage'
 
 interface ApiErrorResponse {
-  error?: { code?: string; message?: string }
+  error?: { code?: string; message?: string; details?: { retryAfterSeconds?: number } }
 }
 
 export const apiClient = axios.create({
@@ -40,4 +41,11 @@ export function getApiErrorMessage(error: unknown): string {
     return error.response?.data?.error?.message || 'Não foi possível acessar a API.'
   }
   return 'Ocorreu um erro inesperado.'
+}
+
+export function getRetryAfterSeconds(error: unknown): number | undefined {
+  if (!axios.isAxiosError<ApiErrorResponse>(error)) return undefined
+  const body = error.response?.data?.error
+  const seconds = body?.details?.retryAfterSeconds
+  return body?.code === LOGIN_BLOCK_CODE && typeof seconds === 'number' && seconds > 0 ? seconds : undefined
 }

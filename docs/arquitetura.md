@@ -6,7 +6,7 @@
 |---|---|
 | `backend/` | API em Node.js, TypeScript e Express 5, com PostgreSQL pelo driver `pg`, sem ORM |
 | `web/` | Aplicação React 19 com Vite |
-| `mobile/` | Aplicativo mobile, parte do projeto; ainda não desenvolvido |
+| `mobile/` | Aplicativo React Native com Expo e Expo Router, para iPhone e Android |
 
 O StitchLog é uma **biblioteca pessoal**: cada pessoa vê e altera somente os próprios dados.
 Não há compartilhamento, comunidade nem importação de receitas.
@@ -60,6 +60,28 @@ A tela de detalhes e o editor usam os mesmos componentes de lista (`MaterialList
 `StepList`); o editor só acrescenta a alça de arrastar e os botões. Uma mudança de visual
 feita neles aparece nas duas.
 
+## Organização do mobile
+
+| Pasta em `mobile/src/` | Conteúdo |
+|---|---|
+| `app/` | Rotas do Expo Router: `(auth)` (login, cadastro) e `(app)` (abas, receitas, execuções, configurações), escolhidas por `Stack.Protected` conforme a sessão |
+| `features/` | `recipes/`, `materials/`, `content/` (passo a passo), `executions/`, `settings/`, com a mesma divisão do web |
+| `components/`, `hooks/` | Componentes genéricos (`ui/`) e hooks de dados (`useAsync`, `useInfiniteList`) |
+| `services/`, `auth/`, `theme/` | Chamadas à API, sessão e cores claro e escuro |
+
+As telas de detalhes e de edição reaproveitam as regras do web (numeração, validação, rascunhos
+de instruções) pelo atalho `@web/`; só a interface é reescrita em componentes nativos. Detalhes de
+execução e telas estão em [`mobile/README.md`](../mobile/README.md).
+
+- **Sessão:** token e usuário ficam no armazenamento seguro do aparelho. Um `401` só encerra a
+  sessão quando a requisição usava o token ainda atual, para uma resposta atrasada não derrubar um
+  login novo. Um `403` (como senha atual errada) não encerra a sessão.
+- **Capas:** a rota da imagem exige o token, então o app envia o cabeçalho `Authorization` e muda a
+  chave de cache quando a capa é trocada. Fotos HEIC ou acima do limite são convertidas e
+  reduzidas antes do envio.
+- **Edição pendente:** com alterações não salvas, uma sessão expirada pede novo login sem perder
+  o que foi digitado.
+
 ## Acesso e isolamento
 
 - Tudo exige token, exceto cadastro de conta, login e a documentação em `/api-docs`.
@@ -69,6 +91,11 @@ feita neles aparece nas duas.
 - Um recurso de outra conta responde **404**, para não revelar que existe.
 - Trocar e-mail ou senha e excluir a conta exigem a senha atual; errada, responde **403** (um
   401 encerraria a sessão no web).
+- O login bloqueia por **15 minutos** depois de **3 tentativas seguidas** com credenciais
+  inválidas do mesmo e-mail e IP (`429 TOO_MANY_LOGIN_ATTEMPTS`, com `Retry-After` e `details.retryAfterSeconds`). As telas de
+  login desativam o botão, com contagem regressiva, enquanto o e-mail digitado está bloqueado. Um login
+  correto zera a contagem. O controle fica em memória (`auth/login-attempts.ts`): reiniciar a
+  API libera os bloqueios, e atrás de um proxy `req.ip` é o do proxy.
 - O banco reforça a regra com chaves estrangeiras compostas com `user_id`: não é possível ligar
   a receita de uma pessoa à categoria, tag ou material de outra.
 - Nomes de categoria, tag e material são únicos **por conta**, sem diferenciar maiúsculas.
@@ -187,13 +214,19 @@ Regras de comportamento:
 - Concluir uma unidade não conclui as outras.
 - O percentual fica nulo enquanto houver repetição de carreiras em aberto.
 
-## Código compartilhado entre backend e web
+## Código compartilhado entre backend, web e mobile
 
 O web importa do backend os tipos, a numeração e os percursos do passo a passo
 (`recipe-content/`), os limites de entrada (`limits.ts`), os níveis de dificuldade
 (`recipes/recipes.constants.ts`) e os tipos do estado de execução
 (`executions/execution.types.ts`). Esses arquivos não podem depender de Node, e o build do web
 precisa da pasta `backend/` ao lado.
+
+O mobile importa do backend (atalho `@shared/`) os limites de entrada e, do web (atalho `@web/`),
+os tipos, o `domain/` (formatação, senha, numeração, execução) e as funções puras do editor
+(`contentEdits`, `instructionDrafts`, `recipeFormValues`, `chainEffect`, `positionDetails`). Esses
+arquivos do web também não podem depender de DOM, Vite nem React DOM. O mobile precisa de
+`backend/` e `web/` ao lado.
 
 ## Erros
 

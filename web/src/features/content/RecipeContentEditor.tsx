@@ -148,7 +148,7 @@ export function RecipeContentEditor({ content, onChange }: Props) {
             setSections(updateSteps(sections, modalSection.key, modalBlock?.key, (steps) => upsert(steps, saved)))
             setModal(null)
           }}
-          sectionName={modalBlock ? `${modalSection.name} · bloco` : modalSection.name}
+          sectionName={modalBlock ? `${modalSection.name} (bloco)` : modalSection.name}
           step={modalStep}
         />
       )}

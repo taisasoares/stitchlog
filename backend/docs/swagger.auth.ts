@@ -21,6 +21,10 @@ export const authPaths = {
           },
           400: { description: 'E-mail ou senha não foram informados corretamente.', content: errorContent },
           401: { description: 'Credenciais inválidas.', content: errorContent },
+          429: {
+            description: 'Três tentativas seguidas com credenciais inválidas: bloqueio de 15 minutos para o mesmo e-mail e IP. Os segundos restantes vêm no cabeçalho `Retry-After` e em `error.details.retryAfterSeconds`.',
+            content: errorContent,
+          },
           500: internalError,
         },
       },

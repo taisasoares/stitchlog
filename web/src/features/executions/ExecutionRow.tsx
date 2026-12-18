@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { formatDate, formatDateTime, formatDuration } from '../../domain/format'
+import { formatDateTime, formatDuration } from '../../domain/format'
 import type { Execution } from '../../types/execution'
 import { RecipeCover } from '../recipes/RecipeCover'
 import { ProgressBar } from './ProgressBar'
@@ -26,10 +26,9 @@ export function ExecutionRow({ execution }: { execution: Execution }) {
           </Link>
         </h2>
         <p>
-          Iniciado em <time dateTime={execution.started_at}>{formatDate(execution.started_at)}</time>
-          {' · '}
-          {completed ? 'Concluído' : 'Atualizado'} em <time dateTime={date}>{formatDateTime(date)}</time>
-          {completed && ` · ${formatDuration(execution.started_at, date)}`}
+          {completed
+            ? `Concluído ${formatDuration(execution.started_at, date)}`
+            : <>Atualizado em <time dateTime={date}>{formatDateTime(date)}</time></>}
         </p>
       </div>
       <div className="execution-row-progress">

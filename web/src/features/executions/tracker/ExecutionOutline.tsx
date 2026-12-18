@@ -43,14 +43,18 @@ export function ExecutionOutline({ onAction, onRestart, places, state }: Props) 
         const required = items.filter((item) => item.type === 'row' || item.requiresCompletion)
         const done = required.filter((item) => item.completed).length
         const open = toggled[key] ?? key === currentUnit
-        const name = section.units > 1 ? `${section.name} · unidade ${unit} de ${section.units}` : section.name
+        const unitLabel = section.units > 1 ? `Unidade ${unit} de ${section.units}` : null
+        const name = unitLabel ? `${section.name} (${unitLabel.toLowerCase()})` : section.name
 
         return (
           <div className="execution-unit" key={key}>
             <h3>
               <button aria-expanded={open} onClick={() => setToggled((current) => ({ ...current, [key]: !open }))} type="button">
                 <ChevronRight aria-hidden="true" size={20} />
-                <span>{name}</span>
+                <span>
+                  {section.name}
+                  {unitLabel && <span className="execution-unit-label">{unitLabel}</span>}
+                </span>
                 <small>{done} de {required.length}</small>
               </button>
             </h3>

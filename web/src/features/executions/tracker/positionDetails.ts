@@ -16,13 +16,11 @@ export function describePosition(place: StepPlace, state: TrackedExecution) {
   const found = conditionalLoop(place)
   const loop = found && { ...found, ended: closed.has(found.stepKey) }
 
-  const context = [
-    section.name,
-    section.units > 1 && `unidade ${cursor.unit} de ${section.units}`,
-    block && (block.repeat.mode === 'fixed'
-      ? `bloco: passagem ${cursor.pass} de ${block.repeat.count}`
-      : `bloco: passagem ${cursor.pass}`),
-  ].filter(Boolean).join(' · ')
+  const blockText = block && (block.repeat.mode === 'fixed'
+    ? `bloco: passagem ${cursor.pass} de ${block.repeat.count}`
+    : `bloco: passagem ${cursor.pass}`)
+  const context = [section.name, section.units > 1 && `Unidade ${cursor.unit} de ${section.units}`]
+    .filter(Boolean).join('\n') + (blockText ? ` (${blockText})` : '')
 
   const row = step.kind === 'row' && cursor.type === 'row' ? step : null
   const pointer = row ? rowPointer(row, state.row) : null

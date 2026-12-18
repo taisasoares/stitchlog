@@ -6,8 +6,8 @@ O StitchLog é uma aplicação para organização e acompanhamento de receitas d
 Cada pessoa mantém a própria biblioteca: cadastra receitas com materiais e passo a passo,
 organiza-as e acompanha o progresso enquanto produz uma peça.
 
-O projeto é composto por uma API e dois clientes, web e mobile. A API e a interface web estão
-prontas; **o aplicativo mobile ainda não foi desenvolvido**.
+O projeto é composto por uma API e dois clientes, web e mobile, todos prontos. O aplicativo
+mobile usa a mesma API e tem as mesmas funcionalidades do web.
 
 ## Telas
 
@@ -19,6 +19,7 @@ prontas; **o aplicativo mobile ainda não foi desenvolvido**.
 
 - [Arquitetura, regras do domínio e modelo de dados](docs/arquitetura.md)
 - [Modelo conceitual](docs/modeloConceitual.drawio.xml): diagrama de classes UML (abrir no [diagrams.net](https://app.diagrams.net))
+- [Aplicativo mobile: execução, telas e organização](mobile/README.md)
 - [Autenticação no Postman](docs/authentication-postman.md)
 - OpenAPI: `http://localhost:3000/api-docs`, com a API em execução
 
@@ -139,6 +140,21 @@ npm run dev
 A aplicação fica em `http://localhost:5173` e encaminha `/api` para `http://localhost:3000`.
 Mais detalhes em [`web/README.md`](web/README.md).
 
+### Mobile
+
+Aplicativo Expo para iPhone (testado com o Expo Go). Com a API em execução e acessível pelo
+aparelho, normalmente por um túnel:
+
+```bash
+cd mobile
+npm install
+cp .env.example .env.local   # informe EXPO_PUBLIC_API_URL, terminando em /api
+npm run tunnel
+```
+
+Escaneie o QR code com a câmera do iPhone. O passo a passo completo está em
+[`mobile/README.md`](mobile/README.md).
+
 ## Endpoints
 
 Todos exigem `Authorization: Bearer <token>`, **exceto** `POST /api/users` e `POST /api/login`.
@@ -218,6 +234,15 @@ cd web
 npm run typecheck
 npm run lint
 npm run build
+```
+
+Mobile (sem testes automatizados, como o web):
+
+```bash
+cd mobile
+npm run typecheck
+npm run lint
+npm run export
 ```
 ## Modelo de dados
 

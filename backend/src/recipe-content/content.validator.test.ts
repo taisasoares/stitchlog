@@ -140,7 +140,13 @@ test('rejects repeated identifiers, repeated glossary terms and oversized recipe
     ['glossary[1].term'],
   );
   assert.deepEqual(
-    issuePaths({ sections: [{ name: 'x', units: 50, steps: [{ ...row, rowCount: 1000 }] }] }),
+    issuePaths({ sections: [{ name: 'x', units: 1000, steps: [{ ...row, rowCount: 1000 }] }] }),
     ['sections'],
   );
+});
+
+test('accepts up to 1000 units in a section and rejects more', () => {
+  const withUnits = (units: number) => ({ sections: [{ name: 'x', units, steps: [row] }] });
+  assert.equal(parseRecipeContent(withUnits(1000)).ok, true);
+  assert.deepEqual(issuePaths(withUnits(1001)), ['sections[0].units']);
 });
